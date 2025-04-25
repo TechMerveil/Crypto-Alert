@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'home_screen.dart';
 import 'alerts_screen.dart';
 import 'news_screen.dart';
-import 'login_screen.dart';
-import 'settings/settings_screen.dart';
 
 class TabNavigator extends StatefulWidget {
   const TabNavigator({Key? key}) : super(key: key);
@@ -19,7 +17,6 @@ class _TabNavigatorState extends State<TabNavigator> {
     const HomeScreen(),
     const NewsScreen(),
     const AlertsScreen(),
-    const SettingsScreen(),
   ];
 
   @override
@@ -33,7 +30,6 @@ class _TabNavigatorState extends State<TabNavigator> {
             _currentIndex = index;
           });
         },
-        type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Accueil'),
           BottomNavigationBarItem(
@@ -42,23 +38,9 @@ class _TabNavigatorState extends State<TabNavigator> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.notifications),
-            label: 'Alertes',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Paramètres',
+            label: 'Mes Alertes',
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const LoginScreen()),
-          );
-        },
-        child: const Icon(Icons.person),
-        tooltip: 'Connexion',
       ),
     );
   }

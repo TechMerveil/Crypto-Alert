@@ -180,7 +180,6 @@ class CryptoDetailScreen extends StatelessWidget {
                 cryptoSymbol: crypto.symbol,
                 targetPrice: targetPrice,
                 type: alertType,
-                imageUrl: crypto.image,
               );
               alertProvider.addAlert(alert);
               Navigator.pop(context);

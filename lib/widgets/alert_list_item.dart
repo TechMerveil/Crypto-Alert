@@ -28,32 +28,6 @@ class AlertListItem extends StatelessWidget {
             // Header with symbol and actions
             Row(
               children: [
-                // Icono de la criptomoneda
-                if (alert.imageUrl.isNotEmpty)
-                  Container(
-                    width: 32,
-                    height: 32,
-                    margin: const EdgeInsets.only(right: 8),
-                    child: Image.network(
-                      alert.imageUrl,
-                      errorBuilder:
-                          (_, __, ___) => const Icon(
-                            Icons.currency_bitcoin,
-                            color: Colors.blue,
-                          ),
-                    ),
-                  )
-                else
-                  Container(
-                    width: 32,
-                    height: 32,
-                    margin: const EdgeInsets.only(right: 8),
-                    child: const Icon(
-                      Icons.currency_bitcoin,
-                      color: Colors.blue,
-                    ),
-                  ),
-
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,

@@ -8,7 +8,6 @@ class PriceAlert {
   final double targetPrice;
   final AlertType type;
   final bool isActive;
-  final String imageUrl;
 
   PriceAlert({
     String? id,
@@ -18,7 +17,6 @@ class PriceAlert {
     required this.targetPrice,
     required this.type,
     this.isActive = true,
-    this.imageUrl = '',
   }) : id = id ?? const Uuid().v4();
 
   factory PriceAlert.fromJson(Map<String, dynamic> json) {
@@ -33,7 +31,6 @@ class PriceAlert {
         orElse: () => AlertType.above,
       ),
       isActive: json['isActive'] ?? true,
-      imageUrl: json['imageUrl'] ?? '',
     );
   }
 
@@ -46,7 +43,6 @@ class PriceAlert {
       'targetPrice': targetPrice,
       'type': type.toString(),
       'isActive': isActive,
-      'imageUrl': imageUrl,
     };
   }
 
@@ -58,7 +54,6 @@ class PriceAlert {
     double? targetPrice,
     AlertType? type,
     bool? isActive,
-    String? imageUrl,
   }) {
     return PriceAlert(
       id: id ?? this.id,
@@ -68,7 +63,6 @@ class PriceAlert {
       targetPrice: targetPrice ?? this.targetPrice,
       type: type ?? this.type,
       isActive: isActive ?? this.isActive,
-      imageUrl: imageUrl ?? this.imageUrl,
     );
   }
 }
