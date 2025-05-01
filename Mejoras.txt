@@ -23,6 +23,7 @@ MEJORAS PARA LA APLICACIÓN CRYPTOALERT
    - Alertas programables (diarias, semanales)
    - Notificaciones de noticias importantes
    - Resúmenes diarios/semanales personalizados
+   - Option permettant à l'utilisateur de désactiver les sons pour certaines alertes tout en les gardant pour d'autres plus importantes
 
 5. Monetización:
    - Versión premium con funcionalidades avanzadas
@@ -52,3 +53,10 @@ PRÓXIMAS IMPLEMENTACIONES (FASE 1):
 - Autenticación de usuarios
 - Sistema de personalización
 - Gráficos interactivos y lista de favoritos 
+
+9. Otras mias 
+- Implementar actualizacion de precio para cada segundo. 
+- Cambiar el tipo de grafico por un grafico de velas y que el precio se actualice constantemente, cada segundo como ocurre en la app de Binance por ejemplo. 
+   Si toca cambiar el api para los precios de mercados, habra que hacerlo. 
+-Hablar de todas las implementaciones hechas. 
+

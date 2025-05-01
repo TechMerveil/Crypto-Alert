@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "832410354765",
+    "project_id": "crypto-alert-6de84",
+    "storage_bucket": "crypto-alert-6de84.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:832410354765:android:a8f1fabc28d4d3a7c00804",
+        "android_client_info": {
+          "package_name": "com.example.crypto_alert"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "832410354765-5p7miibfnh67ur3dfbpbjhe1bkgqf44k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.crypto_alert",
+            "certificate_hash": "67e8bba30c392cb0e7e014aa5bba73aa3305ad4c"
+          }
+        },
+        {
+          "client_id": "832410354765-htomej5t6nt6ah2rvq1t5vptusudqk9e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyjotCZbkPcFgHjq-K1IuPyesRwpd-XyI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "832410354765-htomej5t6nt6ah2rvq1t5vptusudqk9e.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "832410354765-6ibe7p4v9ffiuugns3nvab63cb59sq30.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.cryptoAlert"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

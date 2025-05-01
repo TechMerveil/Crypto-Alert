@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Excluir la caché de imágenes para reducir el tamaño del backup -->
+    <exclude domain="external" path="images"/>
+    <exclude domain="cache"/>
+    
+    <!-- Incluir datos críticos -->
+    <include domain="sharedpref" path="crypto_preferences.xml"/>
+    <include domain="database" path="crypto_database.db"/>
+    
+    <!-- Excluir datos temporales -->
+    <exclude domain="root" path="temp"/>
+    <exclude domain="file" path="logs"/>
+</full-backup-content>

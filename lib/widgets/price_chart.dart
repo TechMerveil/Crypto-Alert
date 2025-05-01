@@ -19,7 +19,7 @@ class PriceChart extends StatelessWidget {
             LineChartBarData(
               spots: _generateRandomData(),
               isCurved: true,
-              color: Colors.blue,
+              color: Colors.blue.withAlpha(51),
               barWidth: 2,
               isStrokeCapRound: true,
               dotData: const FlDotData(show: false),

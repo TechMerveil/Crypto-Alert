@@ -1,13 +1,14 @@
 {
-    "name": "crypto_alert",
-    "short_name": "crypto_alert",
+    "name": "CryptoAlert",
+    "short_name": "CryptoAlert",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#2196F3",
+    "theme_color": "#2196F3",
+    "description": "App para recibir alertas de precios de criptomonedas.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "gcm_sender_id": "123456789012",
     "icons": [
         {
             "src": "icons/Icon-192.png",

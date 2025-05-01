@@ -18,7 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="App para recibir alertas de precios de criptomonedas.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -29,8 +29,34 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>crypto_alert</title>
+  <!-- Google Sign-in Client ID -->
+  <meta name="google-signin-client_id" content="832410354765-htomej5t6nt6ah2rvq1t5vptusudqk9e.apps.googleusercontent.com">
+
+  <title>CryptoAlert</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-messaging.js"></script>
+  
+  <script>
+    // NOTA: Estas son configuraciones simuladas con valores ficticios.
+    // En una aplicación real, deberías obtener las configuraciones reales
+    // usando Firebase CLI o la Firebase Console
+    var firebaseConfig = {
+      apiKey: "AIzaSyAgDIUC5gOL8VsDKA9gEt7zVMolYdpjGWw",
+      authDomain: "crypto-alert-demo.firebaseapp.com",
+      projectId: "crypto-alert-demo",
+      storageBucket: "crypto-alert-demo.appspot.com",
+      messagingSenderId: "123456789012",
+      appId: "1:123456789012:web:abcdefghijklmnopqrstuv",
+      measurementId: "G-ABCDEFGHIJ"
+    };
+    
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+  </script>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/crypto_provider.dart';
-import '../providers/alert_provider.dart';
+import '../providers/preferences_provider.dart';
+import '../models/crypto.dart';
 import '../widgets/crypto_list_item.dart';
 import '../widgets/error_message.dart';
 import 'alerts_screen.dart';
-import '../models/crypto.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -26,17 +28,82 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cryptoProvider = Provider.of<CryptoProvider>(context);
+    final preferencesProvider = Provider.of<PreferencesProvider>(context);
+    final localizations = AppLocalizations.of(context)!;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('CryptoAlert')),
+      appBar: AppBar(
+        title: Text(localizations.appTitle),
+        actions: [
+          // Icono para modo de ahorro de batería
+          IconButton(
+            icon: Icon(
+              cryptoProvider.lowPowerMode
+                  ? Icons.battery_saver
+                  : Icons.battery_alert_outlined,
+              color: cryptoProvider.lowPowerMode ? Colors.green : null,
+            ),
+            onPressed: () {
+              _showPowerSavingDialog(context, cryptoProvider);
+            },
+            tooltip: localizations.powerSavingMode,
+          ),
+        ],
+      ),
       body: Column(
         children: [
+          // Información de estado de conexión y última actualización
+          if (cryptoProvider.isOfflineMode || cryptoProvider.lastUpdate != null)
+            Container(
+              color:
+                  cryptoProvider.isOfflineMode
+                      ? Colors.orange.withAlpha(51)
+                      : Colors.green.withAlpha(25),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+              child: Row(
+                children: [
+                  Icon(
+                    cryptoProvider.isOfflineMode ? Icons.wifi_off : Icons.sync,
+                    size: 18,
+                    color:
+                        cryptoProvider.isOfflineMode
+                            ? Colors.orange
+                            : Colors.green,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      cryptoProvider.isOfflineMode
+                          ? '${localizations.offlineMode} - ${localizations.lastUpdate}: ${_formatLastUpdate(cryptoProvider.lastUpdate)}'
+                          : '${localizations.lastUpdate}: ${_formatLastUpdate(cryptoProvider.lastUpdate)}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color:
+                            cryptoProvider.isOfflineMode
+                                ? Colors.orange
+                                : Colors.green,
+                      ),
+                    ),
+                  ),
+                  if (cryptoProvider.isOfflineMode)
+                    TextButton(
+                      onPressed: () async {
+                        await cryptoProvider.refreshData();
+                      },
+                      child: Text(localizations.retry),
+                    ),
+                ],
+              ),
+            ),
+
           // Barra de búsqueda
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Rechercher une cryptomonnaie...',
+                hintText: localizations.searchCryptocurrency,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon:
                     _searchQuery.isNotEmpty
@@ -65,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
           // Lista de criptomonedas
           Expanded(
             child: RefreshIndicator(
-              onRefresh: () => context.read<CryptoProvider>().fetchCryptos(),
+              onRefresh: () => cryptoProvider.refreshData(),
               child: Consumer<CryptoProvider>(
                 builder: (context, cryptoProvider, child) {
                   if (cryptoProvider.isLoading &&
@@ -77,12 +144,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       cryptoProvider.cryptos.isEmpty) {
                     return ErrorMessage(
                       message: cryptoProvider.error,
-                      onRetry: () => cryptoProvider.fetchCryptos(),
+                      onRetry: () => cryptoProvider.refreshData(),
                     );
                   }
 
+                  // Obtener criptomonedas ordenadas según las preferencias del usuario
+                  final sortedCryptos = cryptoProvider.getSortedCryptos(
+                    preferencesProvider.sortOption,
+                  );
+
+                  // Filtrar por búsqueda
                   final filteredCryptos = _filterCryptos(
-                    cryptoProvider.cryptos,
+                    sortedCryptos,
                     _searchQuery,
                   );
 
@@ -91,16 +164,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.search_off,
-                            size: 64,
-                            color: Colors.grey,
-                          ),
+                          _searchQuery.isEmpty
+                              ? const CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.green,
+                                ),
+                              )
+                              : const Icon(
+                                Icons.search_off,
+                                size: 64,
+                                color: Colors.grey,
+                              ),
                           const SizedBox(height: 16),
                           Text(
                             _searchQuery.isEmpty
-                                ? 'Aucune cryptomonnaie disponible'
-                                : 'Aucun résultat pour "$_searchQuery"',
+                                ? localizations.noCryptosAvailable
+                                : localizations.noResultsFor('"$_searchQuery"'),
                             style: const TextStyle(
                               fontSize: 16,
                               color: Colors.grey,
@@ -116,7 +195,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemCount: filteredCryptos.length,
                     itemBuilder: (context, index) {
                       final crypto = filteredCryptos[index];
-                      return CryptoListItem(crypto: crypto);
+                      final isFavorite = preferencesProvider.favoriteCryptos
+                          .contains(crypto.id);
+
+                      return CryptoListItem(
+                        crypto: crypto,
+                        currency: preferencesProvider.currency,
+                        isFavorite: isFavorite,
+                        onFavoriteToggle: () {
+                          preferencesProvider.toggleFavoriteCrypto(crypto.id);
+                        },
+                      );
                     },
                   );
                 },
@@ -125,6 +214,67 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // Formatear la última actualización para que sea legible
+  String _formatLastUpdate(DateTime? lastUpdate) {
+    if (lastUpdate == null) return AppLocalizations.of(context)!.never;
+
+    final now = DateTime.now();
+    final difference = now.difference(lastUpdate);
+    final localizations = AppLocalizations.of(context)!;
+
+    if (difference.inSeconds < 60) {
+      return localizations.secondsAgo(difference.inSeconds.toString());
+    } else if (difference.inMinutes < 60) {
+      return localizations.minutesAgo(difference.inMinutes.toString());
+    } else if (difference.inHours < 24) {
+      return localizations.hoursAgo(difference.inHours.toString());
+    } else {
+      return DateFormat('dd/MM/yyyy HH:mm').format(lastUpdate);
+    }
+  }
+
+  // Mostrar diálogo para configurar el modo de ahorro de batería
+  void _showPowerSavingDialog(
+    BuildContext context,
+    CryptoProvider cryptoProvider,
+  ) {
+    final localizations = AppLocalizations.of(context)!;
+
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: Text(localizations.powerSavingMode),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  localizations.powerSavingDescription,
+                  style: const TextStyle(fontSize: 14),
+                ),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  title: Text(localizations.powerSavingMode),
+                  subtitle: Text(localizations.lessFrequentUpdates),
+                  value: cryptoProvider.lowPowerMode,
+                  onChanged: (value) {
+                    Navigator.of(context).pop();
+                    cryptoProvider.toggleLowPowerMode(value);
+                  },
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(localizations.close),
+              ),
+            ],
+          ),
     );
   }
 

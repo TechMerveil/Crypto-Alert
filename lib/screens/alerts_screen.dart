@@ -4,8 +4,32 @@ import '../providers/alert_provider.dart';
 import '../widgets/alert_list_item.dart';
 import '../widgets/error_message.dart';
 
-class AlertsScreen extends StatelessWidget {
+class AlertsScreen extends StatefulWidget {
   const AlertsScreen({Key? key}) : super(key: key);
+
+  @override
+  State<AlertsScreen> createState() => _AlertsScreenState();
+}
+
+class _AlertsScreenState extends State<AlertsScreen> {
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ensureAlertProviderInitialized();
+  }
+
+  // Asegura que el proveedor de alertas se inicialice
+  Future<void> _ensureAlertProviderInitialized() async {
+    final provider = Provider.of<AlertProvider>(context, listen: false);
+    await provider.ensureInitialized();
+    if (mounted) {
+      setState(() {
+        _initialized = true;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +94,16 @@ class AlertsScreen extends StatelessWidget {
                 final alert = alertProvider.alerts[index];
                 return AlertListItem(
                   alert: alert,
-                  onDelete: () => alertProvider.deleteAlert(alert.id),
+                  onDelete:
+                      () => alertProvider.deleteAlert(
+                        alert.id,
+                        context: context,
+                        cryptoSymbol: alert.cryptoSymbol.toUpperCase(),
+                      ),
                   onToggle: (isActive) {
                     alertProvider.updateAlert(
                       alert.copyWith(isActive: isActive),
+                      context: context,
                     );
                   },
                 );

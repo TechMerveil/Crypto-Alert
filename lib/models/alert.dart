@@ -73,7 +73,7 @@ class PriceAlert {
   }
 }
 
-enum AlertType { above, below }
+enum AlertType { above, below, exact }
 
 extension AlertTypeExtension on AlertType {
   String get displayName {
@@ -82,6 +82,8 @@ extension AlertTypeExtension on AlertType {
         return "Cuando el precio suba de";
       case AlertType.below:
         return "Cuando el precio baje de";
+      case AlertType.exact:
+        return "Cuando el precio sea exactamente";
     }
   }
 }

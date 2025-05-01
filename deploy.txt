@@ -1,0 +1,140 @@
+# Guía de Despliegue para CryptoAlert
+
+## Pasos previos al despliegue
+
+1. **Pruebas finales**
+   - Realizar pruebas en dispositivos reales (Android e iOS)
+   - Verificar funcionamiento offline
+   - Comprobar que las notificaciones funcionen correctamente
+   - Validar que el sistema de caché de imágenes funcione correctamente
+
+2. **Optimización de rendimiento**
+   - Verificar que la aplicación inicia en menos de 3 segundos
+   - Comprobar uso de memoria
+   - Asegurar que no hay fugas de memoria (memory leaks)
+
+3. **Preparación para la publicación**
+   - Actualizar versión en pubspec.yaml
+   - Generar iconos de la aplicación para diferentes plataformas
+   - Crear capturas de pantalla para las tiendas
+
+## Implementación del sistema de autenticación
+
+**IMPORTANTE**: La aplicación actualmente no cuenta con un sistema de login real. Antes del despliegue, es necesario implementar:
+
+1. **Sistema de autenticación**
+   - Implementar Firebase Authentication para gestión de usuarios
+   - Crear pantallas de registro e inicio de sesión
+   - Implementar recuperación de contraseña
+   - Añadir autenticación con redes sociales (opcional)
+
+2. **Gestión de perfiles de usuario**
+   - Crear modelo de usuario (UserModel)
+   - Implementar servicio para gestionar perfiles (UserService)
+   - Crear pantalla de perfil de usuario
+   - Permitir personalización de preferencias por usuario
+
+3. **Seguridad y privacidad**
+   - Implementar reglas de seguridad en Firebase
+   - Asegurar el almacenamiento seguro de datos del usuario
+   - Crear política de privacidad específica para datos de usuario
+   - Implementar cifrado de información sensible
+
+4. **Backend necesario**
+   - Configurar Firebase Firestore para almacenar datos de usuario
+   - Crear funciones Cloud Functions para operaciones del servidor
+   - Implementar sincronización de datos entre dispositivos
+
+Este desarrollo debe completarse antes de continuar con los pasos de despliegue, ya que afecta a la estructura de la aplicación y a los permisos necesarios.
+
+## Despliegue para Android
+
+1. **Configurar clave de firma**
+   ```bash
+   keytool -genkey -v -keystore ~/cryptoalert.keystore -alias cryptoalert -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. **Crear archivo key.properties**
+   En `android/key.properties`:
+   ```
+   storePassword=<contraseña_keystore>
+   keyPassword=<contraseña_clave>
+   keyAlias=cryptoalert
+   storeFile=<ruta_absoluta_keystore>
+   ```
+
+3. **Configurar build.gradle**
+   Editar `android/app/build.gradle` para incluir la configuración de firma
+
+4. **Generar APK o Bundle**
+   ```bash
+   flutter build appbundle --release
+   # O para APK
+   flutter build apk --release
+   ```
+
+5. **Publicar en Google Play Console**
+   - Crear ficha de Play Store
+   - Subir el bundle o APK
+   - Completar información de la ficha (descripción, capturas, etc.)
+   - Enviar a revisión
+
+## Despliegue para iOS
+
+1. **Configurar certificados**
+   - Crear certificado de distribución en Apple Developer Portal
+   - Configurar ID de aplicación
+   - Configurar perfil de aprovisionamiento
+
+2. **Configurar Xcode**
+   - Configurar Bundle ID
+   - Asignar equipo de desarrollo
+   - Configurar capacidades (notificaciones push, etc.)
+
+3. **Generar archivo IPA**
+   ```bash
+   flutter build ipa --release
+   ```
+
+4. **Publicar en App Store Connect**
+   - Crear ficha de App Store
+   - Subir el IPA mediante Application Loader o Xcode
+   - Completar información de la ficha
+   - Enviar a revisión
+
+## Configuraciones finales
+
+1. **Firebase y servicios en la nube**
+   - Asegurarse de que la configuración de Firebase esté completa
+   - Verificar que las claves de API estén correctamente configuradas
+
+2. **Monitoreo post-lanzamiento**
+   - Configurar Firebase Analytics para seguimiento
+   - Configurar alertas para errores críticos
+   - Preparar plan de actualizaciones
+
+3. **Documentación**
+   - Finalizar documentación técnica
+   - Crear guía de usuario básica
+
+## Recomendaciones de seguridad
+
+1. Ofuscar el código para protegerlo
+2. Asegurar que no hay claves de API expuestas
+3. Verificar que las comunicaciones son seguras (HTTPS)
+4. Comprobar que la validación de datos de entrada es correcta
+
+## Lista de verificación final
+
+- [ ] Versión actualizada en pubspec.yaml
+- [ ] Iconos generados para todas las resoluciones
+- [ ] Capturas de pantalla preparadas
+- [ ] Pruebas en múltiples dispositivos superadas
+- [ ] Documentación técnica completa
+- [ ] Política de privacidad actualizada
+- [ ] Términos de servicio actualizados
+- [ ] Sistema de autenticación implementado y probado
+- [ ] Perfiles de usuario creados y funcionando
+- [ ] Sincronización de datos entre dispositivos verificada
+- [ ] Reglas de seguridad de Firebase configuradas
+- [ ] Pruebas de penetración de seguridad realizadas 

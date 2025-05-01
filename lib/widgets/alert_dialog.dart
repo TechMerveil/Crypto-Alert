@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../models/crypto.dart';
 import '../models/alert.dart';
 
 class CreateAlertDialog extends StatefulWidget {
   final Crypto crypto;
+  final String currency;
   final Function(double, AlertType) onSave;
 
   const CreateAlertDialog({
     Key? key,
     required this.crypto,
+    required this.currency,
     required this.onSave,
   }) : super(key: key);
 
@@ -19,101 +22,120 @@ class CreateAlertDialog extends StatefulWidget {
 
 class _CreateAlertDialogState extends State<CreateAlertDialog> {
   final _formKey = GlobalKey<FormState>();
-  final _priceController = TextEditingController();
   AlertType _selectedAlertType = AlertType.above;
-
-  @override
-  void initState() {
-    super.initState();
-    // Inicializar el precio actual como valor por defecto
-    _priceController.text = widget.crypto.currentPrice.toString();
-  }
-
-  @override
-  void dispose() {
-    _priceController.dispose();
-    super.dispose();
-  }
+  double _targetPrice = 0.0;
+  bool _isActive = true;
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Nueva alerta para ${widget.crypto.symbol.toUpperCase()}'),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Tipo de alerta
-            DropdownButtonFormField<AlertType>(
-              value: _selectedAlertType,
-              decoration: const InputDecoration(
-                labelText: 'Tipo de alerta',
-                border: OutlineInputBorder(),
-              ),
-              items:
-                  AlertType.values.map((type) {
-                    return DropdownMenuItem<AlertType>(
-                      value: type,
-                      child: Text(type.displayName),
-                    );
-                  }).toList(),
-              onChanged: (value) {
-                setState(() {
-                  _selectedAlertType = value!;
-                });
-              },
-            ),
+    final localizations = AppLocalizations.of(context)!;
 
-            const SizedBox(height: 16),
+    return Dialog(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                localizations.newAlert,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<AlertType>(
+                value: _selectedAlertType,
+                decoration: InputDecoration(
+                  labelText: localizations.alertType,
+                  border: const OutlineInputBorder(),
+                ),
+                items:
+                    AlertType.values.map((type) {
+                      String typeText;
+                      switch (type) {
+                        case AlertType.above:
+                          typeText = localizations.alertTypeAboveDescription;
+                          break;
+                        case AlertType.below:
+                          typeText = localizations.alertTypeBelowDescription;
+                          break;
+                        case AlertType.exact:
+                          typeText = localizations.alertTypeExactDescription;
+                          break;
+                      }
 
-            // Campo de precio
-            TextFormField(
-              controller: _priceController,
-              decoration: const InputDecoration(
-                labelText: 'Precio objetivo (USD)',
-                border: OutlineInputBorder(),
-                prefixText: '\$',
+                      return DropdownMenuItem<AlertType>(
+                        value: type,
+                        child: Text(typeText),
+                      );
+                    }).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _selectedAlertType = value!;
+                  });
+                },
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
-              ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Por favor ingresa un precio';
-                }
-                try {
-                  final price = double.parse(value);
-                  if (price <= 0) {
-                    return 'El precio debe ser mayor que cero';
+              const SizedBox(height: 16),
+              TextFormField(
+                decoration: InputDecoration(
+                  labelText: localizations.alertPriceLabel,
+                  hintText: localizations.alertPriceHint,
+                  border: const OutlineInputBorder(),
+                  prefixText: '${widget.currency} ',
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return localizations.alertPriceRequired;
                   }
-                } catch (e) {
-                  return 'Por favor ingresa un precio válido';
-                }
-                return null;
-              },
-            ),
-          ],
+                  final price = double.tryParse(value);
+                  if (price == null || price <= 0) {
+                    return localizations.alertPriceInvalid;
+                  }
+                  return null;
+                },
+                onSaved: (value) {
+                  _targetPrice = double.parse(value!);
+                },
+              ),
+              const SizedBox(height: 16),
+              SwitchListTile(
+                title: Text(localizations.alertActiveLabel),
+                subtitle: Text(localizations.alertActiveDescription),
+                value: _isActive,
+                onChanged: (value) {
+                  setState(() {
+                    _isActive = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(localizations.cancel),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        widget.onSave(_targetPrice, _selectedAlertType);
+                      }
+                    },
+                    child: Text(localizations.save),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            if (_formKey.currentState!.validate()) {
-              final targetPrice = double.parse(_priceController.text);
-              widget.onSave(targetPrice, _selectedAlertType);
-            }
-          },
-          child: const Text('Guardar'),
-        ),
-      ],
     );
   }
 }

@@ -1,0 +1,114 @@
+# Preparación para Producción - CryptoAlert
+
+## 1. Configuración de Firebase para Producción
+
+### 1.1 Crear un proyecto real de Firebase
+
+1. Ve a la [Firebase Console](https://console.firebase.google.com/)
+2. Haz clic en "Añadir proyecto"
+3. Proporciona un nombre para el proyecto (ejemplo: "CryptoAlert-Prod")
+4. Activa Google Analytics para el proyecto (recomendado)
+5. Selecciona la cuenta de Google Analytics o crea una nueva
+6. Acepta los términos y condiciones
+7. Haz clic en "Crear proyecto"
+8. Espera a que se complete la configuración del proyecto
+
+### 1.2 Registrar la aplicación en Firebase
+
+#### Android:
+1. En la consola de Firebase, haz clic en el ícono de Android
+2. Ingresa el nombre del paquete de tu aplicación (ejemplo: "com.yourcompany.cryptoalert")
+3. (Opcional) Proporciona un apodo para la aplicación
+4. (Opcional) Ingresa el certificado SHA-1 de depuración
+5. Haz clic en "Registrar aplicación"
+6. Descarga el archivo "google-services.json"
+7. Coloca este archivo en la carpeta "android/app" de tu proyecto Flutter
+
+#### iOS:
+1. En la consola de Firebase, haz clic en el ícono de iOS
+2. Ingresa el ID del paquete de tu aplicación (ejemplo: "com.yourcompany.cryptoalert")
+3. (Opcional) Proporciona un apodo para la aplicación
+4. (Opcional) Ingresa el App Store ID
+5. Haz clic en "Registrar aplicación"
+6. Descarga el archivo "GoogleService-Info.plist"
+7. Coloca este archivo en la carpeta "ios/Runner" de tu proyecto Flutter (usando Xcode)
+
+#### Web:
+1. En la consola de Firebase, haz clic en el ícono de Web
+2. Proporciona un apodo para la aplicación
+3. (Opcional) Configura Firebase Hosting
+4. Haz clic en "Registrar aplicación"
+5. Anota la configuración de Firebase que se muestra
+
+### 1.3 Configurar el proyecto con FlutterFire CLI
+
+1. Instala FlutterFire CLI globalmente:
+   ```bash
+   dart pub global activate flutterfire_cli
+   ```
+
+2. Ejecuta el comando de configuración desde la raíz del proyecto:
+   ```bash
+   flutterfire configure --project=crypto-alert-prod
+   ```
+   Nota: Reemplaza "crypto-alert-prod" con el ID de tu proyecto real
+
+3. Selecciona las plataformas que deseas configurar:
+   - Android
+   - iOS
+   - Web
+   - macOS (opcional)
+
+4. El comando creará/actualizará automáticamente el archivo `lib/firebase_options.dart` con las configuraciones correctas para producción
+
+### 1.4 Reemplazar las claves simuladas
+
+1. Verifica que el archivo `lib/firebase_options.dart` haya sido actualizado correctamente
+2. Asegúrate de que la inicialización de Firebase en `main.dart` esté usando este archivo:
+   ```dart
+   await Firebase.initializeApp(
+     options: DefaultFirebaseOptions.currentPlatform,
+   );
+   ```
+
+### 1.5 Activar los servicios necesarios en Firebase
+
+1. **Authentication**: Si planeas añadir autenticación en el futuro
+   - Ve a Authentication > Sign-in method
+   - Habilita los métodos de inicio de sesión deseados (Email/Password, Google, etc.)
+
+
+3. **Realtime Database**: Para las alertas de precio
+   - Ve a Realtime Database
+   - Crea una base de datos
+   - Selecciona la ubicación
+   - Configura las reglas de seguridad
+
+4. **Cloud Messaging**: Para notificaciones push
+   - Ve a Messaging
+   - Configura la integración de FCM
+   - Genera y descarga las claves de servidor (para enviar notificaciones desde un backend)
+
+5. **Analytics**: Para seguimiento de uso
+   - Está habilitado automáticamente
+   - Configura eventos personalizados si es necesario
+
+6. **Crashlytics**: Para monitoreo de errores
+   - Ve a Crashlytics
+   - Habilita la recopilación de informes de fallos
+   - Configura alertas por email
+
+### 1.6 Pruebas de Integración
+
+1. Ejecuta la aplicación en modo debug y verifica la integración:
+   ```bash
+   flutter run
+   ```
+
+2. Verifica en la consola los mensajes de inicio de Firebase
+3. Comprueba que aparezcan datos de usuarios en Firebase Analytics después de algunas interacciones
+4. Prueba las funcionalidades que dependen de Firebase (notificaciones, alertas, etc.)
+
+## 2. Pasos Adicionales para la Preparación de Producción
+
+[Los pasos adicionales para optimización, limpieza de código, y configuración específica para plataformas se incluirán en documentos separados] 
